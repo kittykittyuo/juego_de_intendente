@@ -2,15 +2,6 @@
 
 Proyecto web de simulación hecho con HTML, CSS y JavaScript puro. No necesita frameworks, instalaciones ni una base de datos.
 
-## Cómo abrirlo
-
-1. Descargá y descomprimí `intendente-argentina.zip`.
-2. Abrí la carpeta `intendente-argentina` en Visual Studio Code.
-3. Abrí `index.html` con Live Server (o publicá la carpeta en un hosting estático).
-4. Creá una partida y empezá a tomar decisiones.
-
-También podés abrir `index.html` directamente en el navegador, aunque usar Live Server o un hosting es lo más recomendable para el guardado.
-
 ## Qué incluye
 
 - Creación de personaje, espacio político y selección de provincia/localidad.

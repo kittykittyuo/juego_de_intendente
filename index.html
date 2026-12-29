@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17243a">
+    <title>INTENDENTE | Carrera Política</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="encabezado">
+        <div class="marca">
+            <span class="marca-simbolo">I</span>
+            <div>
+                <h1>INTENDENTE</h1>
+                <p>Simulador de carrera política argentina</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <!-- INICIO Y PARTIDAS GUARDADAS -->
+        <section class="bienvenida" id="pantallaInicio">
+            <div class="bienvenida-texto">
+                <span class="etiqueta-superior">SIMULACIÓN DE GOBIERNO</span>
+                <h2>Construí tu carrera política</h2>
+                <p>Empezá en un municipio argentino, administrá recursos, resolvé problemas, ganá elecciones y avanzá en tu carrera política.</p>
+                <button type="button" class="boton-principal" id="btnComenzar">Crear nueva partida</button>
+            </div>
+            <div class="panel-guardados">
+                <div class="encabezado-panel">
+                    <div>
+                        <h3>Tus partidas</h3>
+                        <p>Se guardan automáticamente en este navegador.</p>
+                    </div>
+                </div>
+                <div id="partidasGuardadas" class="lista-guardados">
+                    <p class="texto-vacio">Todavía no hay partidas guardadas.</p>
+                </div>
+            </div>
+            <p class="nota-demo">Los montos, indicadores y acontecimientos son simulados y sirven para la dinámica del juego.</p>
+        </section>
+
+        <!-- CREACIÓN DE PARTIDA -->
+        <section id="crearPartida" class="panel-formulario oculto">
+            <div class="titulo-formulario">
+                <span class="etiqueta-superior">NUEVA CARRERA</span>
+                <h2>Creá tu personaje</h2>
+                <p>Vas a comenzar como intendente.</p>
+            </div>
+            <div class="grupo-campo">
+                <label for="nombre">Nombre y apellido</label>
+                <input type="text" id="nombre" maxlength="45" placeholder="Ej.: Juan Pérez" autocomplete="name">
+            </div>
+            <div class="grupo-campo">
+                <label for="partido">Nombre de tu espacio político</label>
+                <input type="text" id="partido" maxlength="45" placeholder="Ej.: Unión Federal">
+            </div>
+            <div class="grupo-campo">
+                <label for="provincia">Provincia</label>
+                <select id="provincia">
+                    <option value="">Seleccioná una provincia</option>
+                    <option value="Buenos Aires">Buenos Aires</option>
+                    <option value="Córdoba">Córdoba</option>
+                    <option value="Santa Fe">Santa Fe</option>
+                    <option value="Mendoza">Mendoza</option>
+                    <option value="Entre Ríos">Entre Ríos</option>
+                </select>
+            </div>
+            <div class="grupo-campo">
+                <label for="municipio">Municipio</label>
+                <select id="municipio" disabled>
+                    <option value="">Primero seleccioná una provincia</option>
+                </select>
+            </div>
+            <div class="grupo-campo">
+                <label for="slotPartida">Espacio de guardado</label>
+                <select id="slotPartida">
+                    <option value="1">Partida 1</option>
+                    <option value="2">Partida 2</option>
+                    <option value="3">Partida 3</option>
+                </select>
+            </div>
+            <div class="acciones-formulario">
+                <button type="button" class="boton-secundario" id="btnVolverInicio">Volver</button>
+                <button type="button" class="boton-principal" id="btnCrear">Comenzar carrera</button>
+            </div>
+            <p class="texto-ayuda">Si elegís un espacio que ya tiene una partida, se te pedirá confirmación antes de reemplazarla.</p>
+        </section>
+
+        <!-- JUEGO -->
+        <section id="panelJuego" class="oculto">
+            <div class="dashboard">
+                <aside class="menu">
+                    <div class="menu-marca">
+                        <span class="marca-simbolo pequeno">I</span>
+                        <div><strong>MI GOBIERNO</strong><small>Panel de gestión</small></div>
+                    </div>
+                    <nav class="navegacion" aria-label="Secciones del gobierno">
+                        <button type="button" class="boton-menu activo" data-seccion="inicio"><span>⌂</span> Inicio</button>
+                        <button type="button" class="boton-menu" data-seccion="economia"><span>$</span> Economía</button>
+                        <button type="button" class="boton-menu" data-seccion="obras"><span>▦</span> Obras públicas</button>
+                        <button type="button" class="boton-menu" data-seccion="salud"><span>+</span> Salud</button>
+                        <button type="button" class="boton-menu" data-seccion="educacion"><span>▤</span> Educación</button>
+                        <button type="button" class="boton-menu" data-seccion="seguridad"><span>◆</span> Seguridad</button>
+                        <button type="button" class="boton-menu" data-seccion="noticias"><span>▣</span> Noticias</button>
+                        <button type="button" class="boton-menu" data-seccion="elecciones"><span>☑</span> Elecciones</button>
+                    </nav>
+                    <div class="menu-pie">
+                        <span class="punto-guardado"></span>
+                        Guardado automático
+                    </div>
+                </aside>
+
+                <div class="contenido-dashboard">
+                    <header class="barra-superior">
+                        <div class="ubicacion-gobierno">
+                            <span class="etiqueta-superior">CENTRO DE GOBIERNO</span>
+                            <h2 id="tituloMunicipio">Tu municipio</h2>
+                            <p id="informacionJugador"></p>
+                        </div>
+                        <div class="acciones-superiores">
+                            <span class="cargo" id="cargoActual">INTENDENTE</span>
+                            <button type="button" class="boton-chico" id="btnGuardar">Guardar</button>
+                            <button type="button" class="boton-chico boton-salir" id="btnSalir">Salir</button>
+                        </div>
+                    </header>
+
+                    <div id="avisoVictoria" class="aviso-victoria oculto" role="status"></div>
+                    <div id="mensajeGeneral" class="mensaje-general oculto" role="status"></div>
+
+                    <!-- INICIO -->
+                    <section class="pagina activa" id="pagina-inicio">
+                        <div class="titulo-seccion">
+                            <div><span class="etiqueta-superior">ESTADO DE SITUACIÓN</span><h2>Resumen de gobierno</h2></div>
+                            <span class="contador-turnos" id="contadorAcciones">0 decisiones</span>
+                        </div>
+                        <div class="estadisticas">
+                            <article class="tarjeta estadistica-principal"><p>Presupuesto disponible</p><h3 id="presupuesto">$0</h3><span>Fondos del gobierno</span></article>
+                            <article class="tarjeta"><p>Popularidad</p><h3 id="popularidad">50/100</h3><div class="barra-progreso"><span id="barraPopularidad"></span></div></article>
+                            <article class="tarjeta"><p>Economía</p><h3 id="economia">50/100</h3><div class="barra-progreso"><span id="barraEconomia"></span></div></article>
+                            <article class="tarjeta"><p>Gestión</p><h3 id="gestion">50/100</h3><div class="barra-progreso"><span id="barraGestion"></span></div></article>
+                        </div>
+
+                        <div class="bloque-panel">
+                            <div class="titulo-bloque"><div><span class="etiqueta-superior">SERVICIOS Y CALIDAD DE VIDA</span><h3>Indicadores del distrito</h3></div></div>
+                            <div class="indicadores-servicios">
+                                <div class="indicador"><div><span>Infraestructura</span><strong id="infraestructura">45/100</strong></div><div class="barra-progreso"><span id="barraInfraestructura"></span></div></div>
+                                <div class="indicador"><div><span>Salud</span><strong id="saludIndicador">50/100</strong></div><div class="barra-progreso"><span id="barraSalud"></span></div></div>
+                                <div class="indicador"><div><span>Educación</span><strong id="educacionIndicador">50/100</strong></div><div class="barra-progreso"><span id="barraEducacion"></span></div></div>
+                                <div class="indicador"><div><span>Seguridad</span><strong id="seguridadIndicador">48/100</strong></div><div class="barra-progreso"><span id="barraSeguridad"></span></div></div>
+                                <div class="indicador"><div><span>Satisfacción ciudadana</span><strong id="satisfaccion">50/100</strong></div><div class="barra-progreso"><span id="barraSatisfaccion"></span></div></div>
+                            </div>
+                        </div>
+
+                        <div class="bloque-panel bloque-acontecimientos">
+                            <div class="titulo-bloque"><div><span class="etiqueta-superior">GESTIÓN POR ACONTECIMIENTOS</span><h3>Situación municipal</h3></div></div>
+                            <p class="texto-secundario">Los acontecimientos presentan problemas y oportunidades. Elegí cómo responder: cada decisión modifica el estado de tu gobierno.</p>
+                            <div id="eventoActual" class="evento-actual">
+                                <div class="evento-vacio"><strong>No hay acontecimientos pendientes.</strong><p>Consultá la agenda para recibir una nueva situación.</p></div>
+                            </div>
+                            <button type="button" class="boton-principal" id="btnEvento">Consultar acontecimientos</button>
+                        </div>
+                        <div class="resumen-eleccion" id="resumenEleccionInicio"></div>
+                    </section>
+
+                    <!-- ECONOMÍA -->
+                    <section class="pagina" id="pagina-economia">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">FINANZAS PÚBLICAS</span><h2>Economía municipal</h2></div></div>
+                        <p class="texto-secundario">Administrá los recursos, financiá servicios y controlá el endeudamiento.</p>
+                        <div class="estadisticas estadisticas-economia">
+                            <article class="tarjeta"><p>Presupuesto disponible</p><h3 id="presupuestoEconomia">$0</h3></article>
+                            <article class="tarjeta"><p>Ingresos acumulados</p><h3 id="ingresosEconomia">$0</h3></article>
+                            <article class="tarjeta"><p>Gastos acumulados</p><h3 id="gastosEconomia">$0</h3></article>
+                            <article class="tarjeta"><p>Deuda municipal</p><h3 id="deudaEconomia">$0</h3></article>
+                            <article class="tarjeta"><p>Ahorro acumulado</p><h3 id="ahorroEconomia">$0</h3></article>
+                        </div>
+                        <div class="titulo-bloque margen-arriba"><div><span class="etiqueta-superior">HERRAMIENTAS DE GESTIÓN</span><h3>Decisiones económicas</h3></div></div>
+                        <div class="rejilla-acciones">
+                            <article class="tarjeta-accion"><span class="icono-accion">↗</span><h3>Mejorar la recaudación</h3><p>Invertí en modernizar la administración tributaria para mejorar los ingresos.</p><small>Inversión: $4.000.000 · Ingreso simulado: $12.000.000</small><button type="button" data-accion="recaudacion">Aplicar medida</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">≋</span><h3>Plan de ahorro</h3><p>Reorganizá gastos administrativos y liberá recursos para otras prioridades.</p><small>Ahorro simulado: $7.000.000 · Puede tener costo político.</small><button type="button" data-accion="ahorro">Aplicar medida</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">＋</span><h3>Solicitar crédito</h3><p>Conseguí financiamiento para disponer de más recursos a corto plazo.</p><small>Recibís $25.000.000 · La deuda aumenta $28.000.000.</small><button type="button" data-accion="credito">Solicitar crédito</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">−</span><h3>Pagar deuda</h3><p>Destiná presupuesto disponible a reducir tus compromisos financieros.</p><small>Hasta $10.000.000 por operación.</small><button type="button" data-accion="pagarDeuda">Pagar deuda</button></article>
+                        </div>
+                    </section>
+
+                    <!-- OBRAS -->
+                    <section class="pagina" id="pagina-obras">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">INFRAESTRUCTURA</span><h2>Obras públicas</h2></div></div>
+                        <p class="texto-secundario">Elegí obras, evaluá sus costos y mejorá la infraestructura. Los valores son simulados.</p>
+                        <div class="indicador-destacado"><span>Infraestructura actual</span><strong id="infraestructuraObras">45/100</strong></div>
+                        <div class="rejilla-acciones">
+                            <article class="tarjeta-accion"><span class="icono-accion">▤</span><h3>Pavimentación y bacheo</h3><p>Mejorá calles y caminos de circulación.</p><small>Costo: $18.000.000 · Infraestructura +7</small><button type="button" data-accion="pavimentar">Iniciar obra</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">☼</span><h3>Iluminación pública</h3><p>Ampliá y renová luminarias en espacios urbanos.</p><small>Costo: $9.000.000 · Infraestructura +3 · Seguridad +4</small><button type="button" data-accion="iluminacion">Iniciar obra</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">◇</span><h3>Plazas y espacios verdes</h3><p>Recuperá espacios de encuentro y recreación.</p><small>Costo: $12.000.000 · Infraestructura +4</small><button type="button" data-accion="plazas">Iniciar obra</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">⌁</span><h3>Desagües y drenaje</h3><p>Mejorá la respuesta ante lluvias y anegamientos.</p><small>Costo: $22.000.000 · Infraestructura +8</small><button type="button" data-accion="desagues">Iniciar obra</button></article>
+                        </div>
+                    </section>
+
+                    <!-- SALUD -->
+                    <section class="pagina" id="pagina-salud">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">SERVICIOS SANITARIOS</span><h2>Salud</h2></div></div>
+                        <p class="texto-secundario">En el juego, el municipio puede fortalecer la atención primaria, los centros locales y las campañas preventivas. Las competencias reales varían según cada jurisdicción.</p>
+                        <div class="indicador-destacado"><span>Estado del sistema de salud</span><strong id="saludSeccion">50/100</strong></div>
+                        <div class="rejilla-acciones">
+                            <article class="tarjeta-accion"><span class="icono-accion">＋</span><h3>Equipamiento sanitario</h3><p>Incorporá equipamiento e insumos para centros de atención.</p><small>Costo: $15.000.000 · Salud +9</small><button type="button" data-accion="equipamientoSalud">Invertir</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">♡</span><h3>Campaña de prevención</h3><p>Organizá jornadas de vacunación, controles y prevención.</p><small>Costo: $6.000.000 · Salud +4</small><button type="button" data-accion="campanaSalud">Organizar campaña</button></article>
+                        </div>
+                    </section>
+
+                    <!-- EDUCACIÓN -->
+                    <section class="pagina" id="pagina-educacion">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">DESARROLLO EDUCATIVO</span><h2>Educación</h2></div></div>
+                        <p class="texto-secundario">Apoyá infraestructura, programas locales y oportunidades educativas.</p>
+                        <div class="indicador-destacado"><span>Estado educativo</span><strong id="educacionSeccion">50/100</strong></div>
+                        <div class="rejilla-acciones">
+                            <article class="tarjeta-accion"><span class="icono-accion">▤</span><h3>Mantenimiento escolar</h3><p>Financiá arreglos y mejoras en establecimientos educativos.</p><small>Costo: $13.000.000 · Educación +8</small><button type="button" data-accion="mantenimientoEscuelas">Realizar mejoras</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">✎</span><h3>Programa de becas y apoyo</h3><p>Impulsá apoyo escolar, materiales y acompañamiento educativo.</p><small>Costo: $7.000.000 · Educación +4</small><button type="button" data-accion="becas">Implementar programa</button></article>
+                        </div>
+                    </section>
+
+                    <!-- SEGURIDAD -->
+                    <section class="pagina" id="pagina-seguridad">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">PREVENCIÓN Y CONVIVENCIA</span><h2>Seguridad</h2></div></div>
+                        <p class="texto-secundario">Coordiná prevención, iluminación y espacios públicos. La seguridad es una responsabilidad compartida entre distintos niveles del Estado.</p>
+                        <div class="indicador-destacado"><span>Indicador de seguridad</span><strong id="seguridadSeccion">48/100</strong></div>
+                        <div class="rejilla-acciones">
+                            <article class="tarjeta-accion"><span class="icono-accion">☼</span><h3>Iluminación de zonas prioritarias</h3><p>Mejorá la visibilidad en calles y espacios de circulación.</p><small>Costo: $8.000.000 · Seguridad +5</small><button type="button" data-accion="iluminacionSeguridad">Aplicar plan</button></article>
+                            <article class="tarjeta-accion"><span class="icono-accion">◎</span><h3>Prevención comunitaria</h3><p>Financiá actividades barriales y coordinación preventiva.</p><small>Costo: $5.000.000 · Seguridad +4</small><button type="button" data-accion="prevencion">Implementar plan</button></article>
+                        </div>
+                    </section>
+
+                    <!-- NOTICIAS -->
+                    <section class="pagina" id="pagina-noticias">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">ACTUALIDAD</span><h2>Noticias del gobierno</h2></div></div>
+                        <p class="texto-secundario">Acá se registran tus decisiones, acontecimientos y resultados electorales.</p>
+                        <div id="listaNoticias" class="lista-noticias"><p class="texto-vacio">Todavía no hay noticias.</p></div>
+                    </section>
+
+                    <!-- ELECCIONES -->
+                    <section class="pagina" id="pagina-elecciones">
+                        <div class="titulo-seccion"><div><span class="etiqueta-superior">PARTICIPACIÓN DEMOCRÁTICA</span><h2>Elecciones</h2></div></div>
+                        <div class="panel-electoral">
+                            <h3>Próximo proceso electoral</h3>
+                            <p id="textoProgresoEleccion">Todavía faltan decisiones para la próxima elección.</p>
+                            <div class="barra-progreso barra-electoral"><span id="barraEleccion"></span></div>
+                            <strong id="contadorEleccion">0 de 8 decisiones</strong>
+                        </div>
+                        <div id="actividadesOposicion" class="panel-electoral oculto">
+                            <h3>Actividad política en la oposición</h3>
+                            <p>Perdiste una elección y ya no estás en el gobierno. Podés reorganizar tu espacio, escuchar a la ciudadanía y preparar una nueva candidatura.</p>
+                            <div class="rejilla-acciones actividades-politicas">
+                                <article class="tarjeta-accion"><h3>Recorridas territoriales</h3><p>Escuchá reclamos y acercate a organizaciones y vecinos.</p><small>Costo: se calcula según tu cargo.</small><button type="button" data-actividad="recorridas">Realizar recorridas</button></article>
+                                <article class="tarjeta-accion"><h3>Presentar propuestas</h3><p>Elaborá una plataforma y comunicá tus prioridades.</p><small>Costo: se calcula según tu cargo.</small><button type="button" data-actividad="propuestas">Presentar propuestas</button></article>
+                                <article class="tarjeta-accion"><h3>Fortalecer el espacio político</h3><p>Organizá equipos y acuerdos dentro de tu partido.</p><small>Costo: se calcula según tu cargo.</small><button type="button" data-actividad="organizacion">Organizar el espacio</button></article>
+                                <article class="tarjeta-accion"><h3>Debates y propuestas públicas</h3><p>Participá de debates y explicá tus propuestas a la ciudadanía.</p><small>Sin costo directo · Actividad disponible en cada ciclo.</small><button type="button" data-actividad="debates">Participar en debates</button></article>
+                            </div>
+                        </div>
+
+                        <div class="panel-electoral opciones-electorales">
+                            <h3>Definí tu candidatura</h3>
+                            <p id="textoElegibilidad">Primero necesitás completar el ciclo de gestión y ganar elecciones para avanzar en tu carrera.</p>
+                            <div id="opcionesEleccion" class="lista-candidaturas"></div>
+                        </div>
+                        <div id="resultadoEleccion" class="resultado-eleccion oculto" role="status"></div>
+                        <div class="panel-electoral reglas-electorales">
+                            <h3>Tu trayectoria</h3>
+                            <p id="trayectoriaElectoral">Comenzás tu carrera como intendente.</p>
+                            <p class="texto-ayuda">La elección incluye un componente aleatorio: una buena gestión mejora tus posibilidades, pero nunca garantiza el triunfo. Solo podés avanzar de cargo ganando la elección correspondiente.</p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pie-pagina">
+        <p>INTENDENTE · Simulación ficticia de gestión pública · Versión de juego local</p>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
